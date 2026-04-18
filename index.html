@@ -1,13 +1,59 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>vite-project</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vite-project</title>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+
+  <div id="users"></div>
+
+  <script>
+    async function getData(name, id = '') {
+      let url = `https://jsonplaceholder.typicode.com/${name}`
+      if (id) url += `/${id}`
+
+      const res = await fetch(url)
+      if (!res.ok) throw new Error('Request failed')
+
+      const data = await res.json()
+      return data
+      // console.log(data)
+      // return data
+    }
+
+    async function getUserTodos(userId) {
+      let url = `https://jsonplaceholder.typicode.com/users/${userId}/todos`
+
+      const res = await fetch(url)
+      if (!res.ok) throw new Error('Request failed')
+
+      const data = await res.json()
+      console.log(data)
+    }
+    async function handUsers() {
+      const users = await getData('users')
+      // console.log(Array.isArray(users))
+      // console.log(users)
+      users.forEach(e => {
+        console.log(e)
+        const userDiv = document.createElement('div')
+        userDiv.classList.add('text-3xl', 'font-bold', 'underline')
+        userDiv.textContent = `${e.name}`
+        document.body.appendChild(userDiv)
+      });
+
+    }
+    handUsers()
+    // getData('users', 1);
+    // getData('todos');
+  </script>
+</body>
+
 </html>
