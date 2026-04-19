@@ -20,33 +20,32 @@
   <script type="module" src="/src/main.ts"></script>
 
   <div id="users"></div>
-  <ul id="todos"></ul>
+  <ul id="todos" class="list-disc"></ul>
+  <div class="w-10 h-10 border-4 border-gray-300 border-t-black rounded-full animate-spin"></div>
+
 
   <script>
-    async function getData(name, id = '') {
-      let url = `https://jsonplaceholder.typicode.com/${name}`
-      if (id) url += `/${id}`
+    // =====================
+    // API
+    // =====================
+    const api = {
+      baseURL: 'https://jsonplaceholder.typicode.com',
 
-      const res = await fetch(url)
-      if (!res.ok) throw new Error('Request failed')
+      async get(path, params = {}) {
+        const res = await fetch(`${this.baseURL}${path}`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${path}`)
+        return res.json()
+      },
 
-      const data = await res.json()
-      return data
-      // console.log(data)
-      // return data
+      getUsers: () => api.get('/users'),
+      getUser: (id) => api.get(`/users/${id}`),
+      getUserTodos: (userId) => api.get(`/users/${userId}/todos`),
+      getTodos: (id) => api.get(`/todos`),
+      getTodo: (id) => api.get(`/todos/${id}`),
     }
 
-    async function getUserTodos(userId) {
-      let url = `https://jsonplaceholder.typicode.com/users/${userId}/todos`
-
-      const res = await fetch(url)
-      if (!res.ok) throw new Error('Request failed')
-
-      const data = await res.json()
-      return data
-    }
     async function handUsers() {
-      const users = await getData('users')
+      const users = await api.getUsers()
       // console.log(Array.isArray(users))
       // console.log(users)
       users.forEach(e => {
@@ -62,7 +61,7 @@
         btn.addEventListener('click', async function () {
           document.querySelector('#todos').innerHTML = ''
           const userId = this.dataset.userId
-          const todosData = await getUserTodos(userId)
+          const todosData = await api.getUserTodos(userId)
 
           todosData.forEach(e => {
             const todoDiv = document.createElement('li')
@@ -74,11 +73,9 @@
       })
 
     }
+
     handUsers()
 
-
-    // getData('users', 1);
-    // getData('todos');
   </script>
 </body>
 
